@@ -10,6 +10,7 @@ Results are cached in outputs/llm_cache.json so reruns cost nothing.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import threading
@@ -54,7 +55,9 @@ EXPLAIN_SYSTEM = (
 )
 
 
+@functools.lru_cache(maxsize=1)
 def _client():
+    """Created on the first cache miss only, so a run whose answers are all cached needs no API key."""
     import anthropic
 
     return anthropic.Anthropic()
@@ -90,7 +93,7 @@ def _call_with_errors(fn):
 
 # --- 1. Text features ----------------------------------------------------------
 def extract_features(texts: list[str]) -> list[dict | None]:
-    client, cache = _client(), _load_cache()
+    cache = _load_cache()
 
     def one(text: str):
         k = _key("desc", text)
@@ -98,7 +101,7 @@ def extract_features(texts: list[str]) -> list[dict | None]:
             return cache[k]
 
         def call():
-            resp = client.messages.parse(
+            resp = _client().messages.parse(
                 model=config.LLM_MODEL, max_tokens=8000, system=EXTRACT_SYSTEM,
                 messages=[{"role": "user", "content": f"<description>\n{text}\n</description>"}],
                 output_format=DescFeatures,
@@ -135,11 +138,16 @@ def encode_text_features(rows: list[dict | None]) -> pd.DataFrame:
 def text_feature_study(df: pd.DataFrame, X_struct: np.ndarray, sample: int) -> dict:
     """Does the LLM's reading of the description add predictive power on top of the structured data?
 
-    5-fold cross-validated AUC of a logistic model with and without the text features, on
-    loans that have a description (2009-2014).
+    Cross-validated AUC (5 folds, repeated 5 times) of a logistic model with and without the text
+    features, on loans that have a description (2009-2014). With a few hundred loans, a 129-input
+    baseline would overfit, so the baseline uses the four strongest structured inputs (interest
+    rate, FICO, debt-to-income, log income); the text model adds the LLM's features to those.
+    `X_struct` is kept for the signature but not used.
     """
     from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import StratifiedKFold, cross_val_score
+    from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
 
     has = (df["desc"].str.len() >= 20).to_numpy()
     idx = np.flatnonzero(has)
@@ -149,21 +157,34 @@ def text_feature_study(df: pd.DataFrame, X_struct: np.ndarray, sample: int) -> d
     idx = rng.choice(idx, size=min(sample, len(idx)), replace=False)
     texts = df["desc"].iloc[idx].tolist()
     print(f"  extracting text features for {len(texts)} descriptions with {config.LLM_MODEL} ...")
-    T = encode_text_features(extract_features(texts)).to_numpy()
+    rows = extract_features(texts)
+    T = encode_text_features(rows).to_numpy()
     y = df["default"].to_numpy()[idx]
-    Xs = X_struct[idx]
-    cv = StratifiedKFold(5, shuffle=True, random_state=config.SEED)
-    lr = LogisticRegression(max_iter=3000, C=0.5)
+    base_cols = ["int_rate", "fico", "dti", "annual_inc_log"]
+    Xs = df[base_cols].iloc[idx].astype(float)
+    Xs = Xs.fillna(Xs.median()).to_numpy()
+    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=config.SEED)
+    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000, C=0.5))
     base = cross_val_score(lr, Xs, y, cv=cv, scoring="roc_auc")
     plus = cross_val_score(lr, np.hstack([Xs, T]), y, cv=cv, scoring="roc_auc")
-    return {"loans": int(len(idx)), "auc_structured": float(base.mean()), "auc_structured_plus_text": float(plus.mean()),
-            "auc_gain": float(plus.mean() - base.mean()), "auc_gain_by_fold": (plus - base).round(4).tolist()}
+    gain = plus - base
+    feats = encode_text_features(rows)
+    rates = {c: {"share_flagged": float((feats[c] > 0).mean()),
+                 "default_if_flagged": float(y[feats[c].to_numpy() > 0].mean()) if (feats[c] > 0).any() else None,
+                 "default_if_not": float(y[feats[c].to_numpy() <= 0].mean())}
+             for c in feats.columns if c != "clarity_score"}
+    return {"loans": int(len(idx)), "defaults": int(y.sum()), "baseline_inputs": base_cols,
+            "auc_structured": float(base.mean()), "auc_structured_plus_text": float(plus.mean()),
+            "auc_gain": float(gain.mean()), "auc_gain_sd_across_folds": float(gain.std(ddof=1)),
+            "folds_with_gain": int((gain > 0).sum()), "folds": int(len(gain)),
+            "llm_parsed_share": float(np.mean([r is not None for r in rows])),
+            "default_rate_by_text_flag": rates}
 
 
 # --- 2. Explanations -------------------------------------------------------------
 def explain_declines(cases: list[dict]) -> list[str | None]:
     """cases: [{"pd": float, "reasons": [(label, applicant_value, typical_value), ...]}]"""
-    client, cache = _client(), _load_cache()
+    cache = _load_cache()
 
     def one(case):
         reasons = "\n".join(f"- {lab}: applicant {a}, typical approved applicant {t}" for lab, a, t in case["reasons"])
@@ -173,7 +194,7 @@ def explain_declines(cases: list[dict]) -> list[str | None]:
             return cache[k]
 
         def call():
-            resp = client.messages.create(
+            resp = _client().messages.create(
                 model=config.LLM_MODEL, max_tokens=8000, system=EXPLAIN_SYSTEM,
                 messages=[{"role": "user", "content": prompt}],
             )
