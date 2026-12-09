@@ -295,5 +295,54 @@
       "CI low": 0.003694681167714996,
       "CI high": 0.006432998993870268
     }
-  ]
+  ],
+  "genai_text_study": {
+    "loans": 300,
+    "defaults": 30,
+    "baseline_inputs": [
+      "int_rate",
+      "fico",
+      "dti",
+      "annual_inc_log"
+    ],
+    "auc_structured": 0.5695061728395061,
+    "auc_structured_plus_text": 0.5774074074074075,
+    "auc_gain": 0.007901234567901221,
+    "auc_gain_sd_across_folds": 0.10571111560957158,
+    "folds_with_gain": 12,
+    "folds": 25,
+    "llm_parsed_share": 1.0,
+    "default_rate_by_text_flag": {
+      "mentions_stable_job": {
+        "share_flagged": 0.17333333333333334,
+        "default_if_flagged": 0.09615384615384616,
+        "default_if_not": 0.10080645161290322
+      },
+      "mentions_financial_hardship": {
+        "share_flagged": 0.1,
+        "default_if_flagged": 0.1,
+        "default_if_not": 0.1
+      },
+      "mentions_repayment_plan": {
+        "share_flagged": 0.23,
+        "default_if_flagged": 0.043478260869565216,
+        "default_if_not": 0.11688311688311688
+      },
+      "mentions_other_debts": {
+        "share_flagged": 0.8166666666666667,
+        "default_if_flagged": 0.08571428571428572,
+        "default_if_not": 0.16363636363636364
+      },
+      "tone_anxious": {
+        "share_flagged": 0.04,
+        "default_if_flagged": 0.25,
+        "default_if_not": 0.09375
+      },
+      "tone_confident": {
+        "share_flagged": 0.34,
+        "default_if_flagged": 0.058823529411764705,
+        "default_if_not": 0.12121212121212122
+      }
+    }
+  }
 }
