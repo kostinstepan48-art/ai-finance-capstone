@@ -1,0 +1,299 @@
+{
+  "sample": {
+    "train": 172430,
+    "validation": 162570,
+    "test": 283026,
+    "default_rate": {
+      "train": 0.12470567766629936,
+      "validation": 0.13726394783785445,
+      "test": 0.14886264866125373
+    },
+    "missing_share": {
+      "emp_length_yrs": 0.05851695559733733,
+      "mort_acc": 0.05592483164138726,
+      "revol_util": 0.000553374777112937,
+      "pub_rec_bankruptcies": 4.854164711516991e-06,
+      "payment_to_income": 3.2361098076779943e-06,
+      "loan_to_income": 3.2361098076779943e-06
+    }
+  },
+  "segments": {
+    "k": 3,
+    "silhouette": {
+      "3": 0.12476923698475206,
+      "4": 0.11388830221534517,
+      "5": 0.11608976729705286,
+      "6": 0.11591265686875754,
+      "7": 0.11528145231034978,
+      "8": 0.11160047372165695
+    }
+  },
+  "hyperparameters": {
+    "logit": {
+      "C": 0.05
+    },
+    "gbm": {
+      "learning_rate": 0.03,
+      "leaves": 31,
+      "min_leaf": 200
+    },
+    "rf": {
+      "min_leaf": 50
+    },
+    "mlp": {
+      "hidden": 256,
+      "dropout": 0.5
+    }
+  },
+  "hybrid_level_forecast": {
+    "validation_mean": 0.12372105745941979,
+    "test_mean": 0.14062318922848635
+  },
+  "economics": {
+    "headline_approval_rate": 0.5,
+    "rule_chosen_on_validation": {
+      "LendingClub sub-grade": "lowest PD",
+      "Logistic scorecard": "expected return",
+      "Gradient boosting": "expected return",
+      "Random forest": "expected return",
+      "Neural network (MLP)": "expected return",
+      "Ensemble (GBM + RF + MLP)": "expected return",
+      "Hybrid (ensemble + time-series level)": "expected return"
+    },
+    "return_at_headline": {
+      "LendingClub sub-grade (benchmark, lowest PD)": 0.0598584579240904,
+      "Logistic scorecard (benchmark, expected return)": 0.05551153080332899,
+      "Gradient boosting (expected return)": 0.058901515469686354,
+      "Random forest (expected return)": 0.05834414541694341,
+      "Neural network (MLP) (expected return)": 0.06163850429703987,
+      "Ensemble (GBM + RF + MLP) (expected return)": 0.060544214928801104,
+      "Hybrid (ensemble + time-series level) (expected return)": 0.06490746258680408
+    },
+    "fixed_rules": {
+      "Fund everything": {
+        "approval_rate": 1.0,
+        "portfolio_return": 0.05287974251753624
+      },
+      "Grades A-C only": {
+        "approval_rate": 0.8453852296255467,
+        "portfolio_return": 0.0576171021404463
+      }
+    },
+    "bootstrap": {
+      "hybrid_vs_subgrade": {
+        "mean_diff": 0.005124487496891369,
+        "ci_low": 0.003694681167714996,
+        "ci_high": 0.006432998993870268,
+        "p_value_one_sided": 0.0
+      },
+      "hybrid_vs_logit": {
+        "mean_diff": 0.009379093937052876,
+        "ci_low": 0.008449101197731805,
+        "ci_high": 0.01032561381672055,
+        "p_value_one_sided": 0.0
+      },
+      "hybrid_vs_ensemble": {
+        "mean_diff": 0.004364573126520525,
+        "ci_low": 0.003746752429537818,
+        "ci_high": 0.0050787040709624155,
+        "p_value_one_sided": 0.0
+      },
+      "ensemble_vs_subgrade": {
+        "mean_diff": 0.0007599143703708431,
+        "ci_low": -0.0008751589421959701,
+        "ci_high": 0.002372396726042604,
+        "p_value_one_sided": 0.18
+      }
+    },
+    "uplift_vs_subgrade": 0.005049004662713678,
+    "uplift_vs_logit": 0.009395931783475087,
+    "uplift_vs_ensemble": 0.004363247658002972,
+    "value_per_capital": 504900.46627136786
+  },
+  "robustness": {
+    "expected return": {
+      "Hybrid": 0.06490746258680408,
+      "Ensemble": 0.060544214928801104,
+      "LendingClub sub-grade": 0.0480678831516265,
+      "Logistic scorecard": 0.05551153080332899,
+      "Hybrid - sub-grade": 0.016839579435177575,
+      "Hybrid - logistic": 0.009395931783475087
+    },
+    "lowest PD": {
+      "Hybrid": 0.06405175442972177,
+      "Ensemble": 0.06388415027123684,
+      "LendingClub sub-grade": 0.0598584579240904,
+      "Logistic scorecard": 0.06194654789705674,
+      "Hybrid - sub-grade": 0.004193296505631376,
+      "Hybrid - logistic": 0.0021052065326650354
+    },
+    "grades_A_to_C": {
+      "share": 0.8453852296255467,
+      "grades_A_to_C": 0.0576171021404463,
+      "hybrid_same_share": 0.058281252787057654
+    },
+    "vintages_won": 12,
+    "vintages": 12
+  },
+  "risk_metrics": {
+    "Hybrid": {
+      "net_return": 0.06490746258680408,
+      "gross_return": 0.07568252233168557,
+      "riskfree_return": 0.015755219841174763,
+      "excess_return": 0.04951191878818559,
+      "vintage_sd": 0.005865254074377088,
+      "vintage_sharpe": 8.441564194888512,
+      "worst_vintage_excess": 0.033675650265444126,
+      "default_rate": 0.13097736603704252,
+      "loss_rate": 0.04869614589865449,
+      "loans": 141513.0
+    },
+    "Ensemble": {
+      "net_return": 0.060544214928801104,
+      "gross_return": 0.07127942642525294,
+      "riskfree_return": 0.015778209119007607,
+      "excess_return": 0.04567775155534604,
+      "vintage_sd": 0.007554857830016345,
+      "vintage_sharpe": 6.046143101973796,
+      "worst_vintage_excess": 0.027345691548109254,
+      "default_rate": 0.1558372729007229,
+      "loss_rate": 0.06008074017289063,
+      "loans": 141513.0
+    },
+    "LendingClub sub-grade": {
+      "net_return": 0.0598584579240904,
+      "gross_return": 0.07057355755558654,
+      "riskfree_return": 0.015765726657479516,
+      "excess_return": 0.044626057191523814,
+      "vintage_sd": 0.004327643547840366,
+      "vintage_sharpe": 10.311860646146252,
+      "worst_vintage_excess": 0.033264743026566776,
+      "default_rate": 0.08260018514200108,
+      "loss_rate": 0.028542914631961045,
+      "loans": 141513.0
+    },
+    "Logistic scorecard": {
+      "net_return": 0.05551153080332899,
+      "gross_return": 0.06619808284924592,
+      "riskfree_return": 0.015780249858672817,
+      "excess_return": 0.04060038890086697,
+      "vintage_sd": 0.008093807173198256,
+      "vintage_sharpe": 5.01622883175555,
+      "worst_vintage_excess": 0.02189848539375778,
+      "default_rate": 0.17110795474620707,
+      "loss_rate": 0.06682811534646753,
+      "loans": 141513.0
+    },
+    "Fund everything": {
+      "net_return": 0.05287974251753624,
+      "gross_return": 0.06353485674568049,
+      "riskfree_return": 0.015761910234909488,
+      "excess_return": 0.03770865938354206,
+      "vintage_sd": 0.006117874662439981,
+      "vintage_sharpe": 6.16368615968062,
+      "worst_vintage_excess": 0.02251676451067826,
+      "default_rate": 0.14886264866125373,
+      "loss_rate": 0.05560662501910526,
+      "loans": 283026.0
+    },
+    "Grades A-C only": {
+      "net_return": 0.0576171021404463,
+      "gross_return": 0.06831571638278038,
+      "riskfree_return": 0.01576893880455495,
+      "excess_return": 0.042481332475178296,
+      "vintage_sd": 0.005267931868436113,
+      "vintage_sharpe": 8.06413855306555,
+      "worst_vintage_excess": 0.029782824757444534,
+      "default_rate": 0.12439711450853862,
+      "loss_rate": 0.04452850736896153,
+      "loans": 239266.0
+    }
+  },
+  "rl": [
+    {
+      "policy": "Bandit, learns online",
+      "funded_share": 0.49855843632740454,
+      "portfolio_return": 0.06455970550986158,
+      "static_hybrid_same_share": 0.06494537426731807
+    },
+    {
+      "policy": "Bandit, frozen",
+      "funded_share": 0.49789771964413165,
+      "portfolio_return": 0.06410055253284945,
+      "static_hybrid_same_share": 0.06498269575196393
+    }
+  ],
+  "timeseries_mae": {
+    "naive": 0.012931707564681245,
+    "sarimax": 0.008446590058761824,
+    "ml_bottom_up": 0.03631542241020138
+  },
+  "walk_forward": [
+    {
+      "test_year": 2013,
+      "train_loans": 28538,
+      "test_loans": 100422,
+      "test_default_rate": 0.12325984346059628,
+      "Hybrid AUC": 0.6543235721039875,
+      "Hybrid return": 0.11376925772616173,
+      "Hybrid rule": "expected return",
+      "Ensemble AUC": 0.6545686509115484,
+      "Ensemble return": 0.11380157400765728,
+      "Ensemble rule": "expected return",
+      "Logistic AUC": 0.6566738049107324,
+      "Logistic return": 0.11395159597053542,
+      "Logistic rule": "expected return",
+      "Sub-grade AUC": 0.6473994004848367,
+      "Sub-grade return": 0.10996100222529907,
+      "Sub-grade rule": "expected return",
+      "Fund everything return": 0.09839378624065685,
+      "Hybrid - Sub-grade": 0.0038082555008626534,
+      "CI low": 0.0022439474736961275,
+      "CI high": 0.0053010189874589326
+    },
+    {
+      "test_year": 2014,
+      "train_loans": 72008,
+      "test_loans": 162570,
+      "test_default_rate": 0.13726394783785445,
+      "Hybrid AUC": 0.6723154094995165,
+      "Hybrid return": 0.09097870514149599,
+      "Hybrid rule": "expected return",
+      "Ensemble AUC": 0.6709513452790163,
+      "Ensemble return": 0.09025119053639855,
+      "Ensemble rule": "expected return",
+      "Logistic AUC": 0.6615755724786452,
+      "Logistic return": 0.08818202961372658,
+      "Logistic rule": "expected return",
+      "Sub-grade AUC": 0.6571611567941057,
+      "Sub-grade return": 0.08337231190921812,
+      "Sub-grade rule": "expected return",
+      "Fund everything return": 0.07732336334391686,
+      "Hybrid - Sub-grade": 0.007606393232277867,
+      "CI low": 0.006577415046759892,
+      "CI high": 0.008939889422506932
+    },
+    {
+      "test_year": 2015,
+      "train_loans": 172430,
+      "test_loans": 283026,
+      "test_default_rate": 0.14886264866125373,
+      "Hybrid AUC": 0.6906026746427976,
+      "Hybrid return": 0.06490746258680408,
+      "Hybrid rule": "expected return",
+      "Ensemble AUC": 0.6905057773649605,
+      "Ensemble return": 0.060544214928801104,
+      "Ensemble rule": "expected return",
+      "Logistic AUC": 0.6812355652324904,
+      "Logistic return": 0.05551153080332899,
+      "Logistic rule": "expected return",
+      "Sub-grade AUC": 0.6784034343762417,
+      "Sub-grade return": 0.0598584579240904,
+      "Sub-grade rule": "lowest PD",
+      "Fund everything return": 0.05287974251753624,
+      "Hybrid - Sub-grade": 0.005049004662713678,
+      "CI low": 0.003694681167714996,
+      "CI high": 0.006432998993870268
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+[11:26:12] Loading loans ...
+[11:26:22] train 172,430 | validation 162,570 | test 283,026 loans
+[11:26:22] Unsupervised learning: borrower segments and anomaly scores ...
+[11:26:30] 129 model inputs after encoding
+[11:26:30] Tuning logistic scorecard ...
+[11:26:32] Tuning gradient boosting ...
+[11:27:31] Tuning random forest ...
+[11:28:16] Tuning neural network ...
+[11:28:55] Test-set accuracy of default predictions:
+                                          AUC    Gini   Brier  LogLoss  Mean PD  Actual default rate
+Logistic scorecard                     0.6812  0.3625  0.1238   0.4101   0.0949               0.1489
+Gradient boosting                      0.6854  0.3708  0.1218   0.4017   0.1074               0.1489
+Random forest                          0.6811  0.3623  0.1219   0.4002   0.1158               0.1489
+Neural network (MLP)                   0.6903  0.3805  0.1209   0.3977   0.1134               0.1489
+Ensemble (GBM + RF + MLP)              0.6905  0.3810  0.1212   0.3982   0.1122               0.1489
+LendingClub sub-grade                  0.6784  0.3568  0.1216   0.3989   0.1242               0.1489
+Hybrid (ensemble + time-series level)  0.6906  0.3812  0.1195   0.3920   0.1406               0.1489
+[11:28:55] Economic evaluation ...
+[11:29:20] Risk-adjusted performance at 50% approval:
+                       net_return  gross_return  riskfree_return  excess_return  vintage_sd  vintage_sharpe  worst_vintage_excess  default_rate  loss_rate     loans
+Hybrid                     0.0649        0.0757           0.0158         0.0495      0.0059          8.4416                0.0337        0.1310     0.0487  141513.0
+Ensemble                   0.0605        0.0713           0.0158         0.0457      0.0076          6.0461                0.0273        0.1558     0.0601  141513.0
+LendingClub sub-grade      0.0599        0.0706           0.0158         0.0446      0.0043         10.3119                0.0333        0.0826     0.0285  141513.0
+Logistic scorecard         0.0555        0.0662           0.0158         0.0406      0.0081          5.0162                0.0219        0.1711     0.0668  141513.0
+Fund everything            0.0529        0.0635           0.0158         0.0377      0.0061          6.1637                0.0225        0.1489     0.0556  283026.0
+Grades A-C only            0.0576        0.0683           0.0158         0.0425      0.0053          8.0641                0.0298        0.1244     0.0445  239266.0
+[11:29:20] Hybrid 6.49% vs sub-grade 5.99% -> +0.50% (95% CI 0.37% to 0.64%), $504,900 per $100m; won 12/12 vintages
+[11:29:20] Error analysis: calibration, within-grade ranking, feature importance, drift ...
+[11:29:39] Reinforcement learning: contextual bandit with a funding budget ...
+[11:29:40] 
+               policy  funded_share  portfolio_return  static_hybrid_same_share
+Bandit, learns online        0.4986            0.0646                    0.0649
+       Bandit, frozen        0.4979            0.0641                    0.0650
+[11:29:40] Time series: forecasting 2015 vintage default rates ...
+[11:29:40] MAE of vintage default-rate forecasts: {'naive': 0.012931707564681245, 'sarimax': 0.008446590058761824, 'ml_bottom_up': 0.03631542241020138}
+[11:29:40] Walk-forward fold: test year 2013 ...
+/Users/stephankostin/Desktop/Claude Code/capstone_lending/.venv/lib/python3.12/site-packages/sklearn/impute/_base.py:647: UserWarning: Skipping features without any observed values: ['mort_acc']. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+/Users/stephankostin/Desktop/Claude Code/capstone_lending/.venv/lib/python3.12/site-packages/sklearn/impute/_base.py:647: UserWarning: Skipping features without any observed values: ['mort_acc']. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+/Users/stephankostin/Desktop/Claude Code/capstone_lending/.venv/lib/python3.12/site-packages/sklearn/impute/_base.py:647: UserWarning: Skipping features without any observed values: ['mort_acc']. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+/Users/stephankostin/Desktop/Claude Code/capstone_lending/.venv/lib/python3.12/site-packages/sklearn/impute/_base.py:647: UserWarning: Skipping features without any observed values: ['mort_acc']. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+[11:29:51] Walk-forward fold: test year 2014 ...
+[11:30:17] 
+ test_year  Hybrid AUC  Sub-grade AUC  Hybrid return  Sub-grade return  Hybrid - Sub-grade  CI low  CI high
+      2013      0.6543         0.6474         0.1138            0.1100              0.0038  0.0022   0.0053
+      2014      0.6723         0.6572         0.0910            0.0834              0.0076  0.0066   0.0089
+      2015      0.6906         0.6784         0.0649            0.0599              0.0050  0.0037   0.0064
+[11:30:18] Done. See outputs/summary.md
