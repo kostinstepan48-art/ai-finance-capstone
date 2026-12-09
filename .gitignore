@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+# raw data is not redistributed (Kaggle licence); see README for the download
+data/accepted_*.csv*
+data/synthetic_loans.csv
+outputs/llm_cache.json
