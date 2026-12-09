@@ -22,7 +22,7 @@ The Kaggle file is not included (licence and size). Download `accepted_2007_to_2
 (UNRATE, FEDFUNDS, GS3) are included in `data/` as downloaded, so results do not change when FRED
 revises its history; delete them to download fresh copies.
 
-Options: `--no-llm` skips the Claude steps, `--llm-sample 300` sets how many descriptions are sent,
+Options: `--no-llm` skips the Claude steps, `--llm-sample 300` sets how many descriptions are sent (the reported results use 300),
 `--no-walkforward` skips the 2013/2014 folds, `--fast` trains smaller models, `--nrows 200000` reads
 part of the file while debugging. Everything is seeded (`src/config.py`, SEED = 42).
 
@@ -33,7 +33,8 @@ To test the code without the real data: `python tests/make_synthetic.py` then
 `python run_pipeline.py --data data/synthetic_loans.csv --fast --no-llm` (fake numbers).
 
 For the generative-AI steps, sign in once with `ant auth login` (or set `ANTHROPIC_API_KEY`).
-Responses are cached in `outputs/llm_cache.json`, so reruns are free.
+Responses are saved in `outputs/llm_cache.json`, which is part of the repository, so the
+generative-AI steps rerun identically and for free, with no API key. Only new descriptions need one.
 
 ## Design
 
